@@ -1,0 +1,79 @@
+:root {
+    --bg-primary: #0a0e1a;
+    --bg-secondary: #111827;
+    --bg-card: #1a2035;
+    --accent-green: #00ff88;
+    --accent-blue: #0ea5e9;
+    --accent-red: #ef4444;
+    --accent-orange: #f97316;
+    --accent-yellow: #eab308;
+    --text-primary: #e2e8f0;
+    --text-muted: #64748b;
+    --border-color: #1e293b;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, sans-serif;
+}
+
+.bg-dark-custom {
+    background-color: var(--bg-secondary) !important;
+}
+
+.bg-card {
+    background-color: var(--bg-card) !important;
+}
+
+.text-accent-green { color: var(--accent-green) !important; }
+.text-accent-blue { color: var(--accent-blue) !important; }
+
+.btn-accent-green {
+    background-color: var(--accent-green);
+    color: #000;
+}
+.btn-accent-green:hover {
+    background-color: #00cc6d;
+    color: #000;
+}
+
+.border-secondary {
+    border-color: var(--border-color) !important;
+}
+
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Form inputs focus */
+.form-control:focus, .form-select:focus {
+    background-color: var(--bg-secondary);
+    color: white;
+    border-color: var(--accent-green);
+    box-shadow: 0 0 0 0.25rem rgba(0, 255, 136, 0.25);
+}
+
+/* Card hover */
+.vuln-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.vuln-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+    border-color: var(--accent-blue) !important;
+}

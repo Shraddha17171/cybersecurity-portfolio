@@ -1,0 +1,11 @@
+Flask==3.0.0
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-SocketIO==5.3.6
+requests==2.31.0
+beautifulsoup4==4.12.2
+Werkzeug==3.0.1
+SQLAlchemy==2.0.23
+pytest==7.4.3
+python-dotenv==1.0.0
+eventlet==0.33.3

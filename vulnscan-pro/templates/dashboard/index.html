@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-card text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Total Scans</h6>
+                <h2 class="card-title text-accent-blue">{{ total_scans }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-card text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Vulnerabilities Found</h6>
+                <h2 class="card-title text-warning">{{ total_vulns }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-card text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Critical Issues</h6>
+                <h2 class="card-title text-danger">{{ critical_vulns }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-card text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Active Scans</h6>
+                <h2 class="card-title text-accent-green">
+                    {% if active_scans > 0 %}
+                        <span class="spinner-grow spinner-grow-sm text-success" role="status" aria-hidden="true"></span>
+                    {% endif %}
+                    {{ active_scans }}
+                </h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-card text-white border-0 shadow-sm">
+            <div class="card-header border-secondary d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Scans</h5>
+                <a href="{{ url_for('scanner.new_scan') }}" class="btn btn-sm btn-accent-green"><i class="bi bi-plus-lg"></i> New Scan</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Target URL</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Vulnerabilities</th>
+                                <th>Started At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scan in scans %}
+                            <tr>
+                                <td>{{ scan.target_url }}</td>
+                                <td><span class="badge bg-secondary">{{ scan.scan_type }}</span></td>
+                                <td>
+                                    {% if scan.status == 'running' %}
+                                        <span class="badge bg-primary"><i class="bi bi-arrow-repeat spin"></i> Running</span>
+                                    {% elif scan.status == 'complete' %}
+                                        <span class="badge bg-success">Complete</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ scan.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ scan.total_vulns_found }}</td>
+                                <td>{{ scan.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>
+                                    {% if scan.status == 'running' %}
+                                        <a href="{{ url_for('scanner.scan_live', scan_id=scan.id) }}" class="btn btn-sm btn-outline-info">View Live</a>
+                                    {% else %}
+                                        <a href="{{ url_for('scanner.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-outline-success">Results</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No scans found. Start your first scan!</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

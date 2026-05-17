@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-card text-white border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h4 class="mb-1">Scan Results: <span class="text-accent-blue">{{ scan.target_url }}</span></h4>
+                        <p class="text-muted mb-0">Completed at: {{ scan.completed_at.strftime('%Y-%m-%d %H:%M:%S') if scan.completed_at else 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group" role="group">
+                            <a href="#" class="btn btn-outline-danger"><i class="bi bi-file-pdf"></i> PDF</a>
+                            <a href="#" class="btn btn-outline-info"><i class="bi bi-filetype-json"></i> JSON</a>
+                            <a href="#" class="btn btn-outline-primary"><i class="bi bi-filetype-html"></i> HTML</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h5 class="text-white mb-3"><i class="bi bi-bug"></i> Vulnerabilities Found ({{ vulns|length }})</h5>
+        
+        {% for vuln in vulns %}
+        <div class="card bg-dark text-white border-secondary mb-3 shadow-sm vuln-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title mb-1">
+                            {% if vuln.severity == 'CRITICAL' %}
+                                <span class="badge bg-danger me-2">CRITICAL</span>
+                            {% elif vuln.severity == 'HIGH' %}
+                                <span class="badge bg-warning text-dark me-2">HIGH</span>
+                            {% elif vuln.severity == 'MEDIUM' %}
+                                <span class="badge bg-info text-dark me-2">MEDIUM</span>
+                            {% else %}
+                                <span class="badge bg-secondary me-2">{{ vuln.severity }}</span>
+                            {% endif %}
+                            {{ vuln.vuln_type }}
+                        </h5>
+                        <p class="mb-1 mt-2 text-muted"><strong>Endpoint:</strong> <code class="text-accent-green">{{ vuln.endpoint }}</code></p>
+                        <p class="mb-2 text-muted"><strong>Parameter:</strong> {{ vuln.parameter }} ({{ vuln.method }})</p>
+                    </div>
+                    <a href="{{ url_for('scanner.vuln_detail', vuln_id=vuln.id) }}" class="btn btn-sm btn-outline-light">View Details <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-success bg-transparent border-success text-success">
+            <i class="bi bi-check-circle-fill"></i> No vulnerabilities found!
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

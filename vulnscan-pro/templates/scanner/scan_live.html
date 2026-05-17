@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card bg-card text-white border-0 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1">Target: <span class="text-accent-blue">{{ scan.target_url }}</span></h5>
+                    <span class="text-muted small">Scan ID: {{ scan.id }}</span>
+                </div>
+                <div class="text-end">
+                    <span id="scanBadge" class="badge bg-primary fs-6">
+                        <i class="bi bi-arrow-repeat spin"></i> SCANNING
+                    </span>
+                    <a id="resultsBtn" href="{{ url_for('scanner.scan_results', scan_id=scan.id) }}" class="btn btn-sm btn-success d-none ms-2">View Results</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="card bg-dark text-white border-secondary terminal-card">
+            <div class="card-header border-secondary bg-black d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-terminal"></i> Live Output</span>
+                <span class="text-success small"><i class="bi bi-circle-fill pulse"></i> Live</span>
+            </div>
+            <div class="card-body p-0">
+                <div id="terminalOutput" class="terminal-body p-3 font-monospace small" style="height: 400px; overflow-y: auto; background-color: #050505;">
+                    <div class="text-muted mb-2">[{{ scan.started_at.strftime('%H:%M:%S') }}] [INFO] Initializing scan engine...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var socket = io();
+        var scanId = "{{ scan.id }}";
+        var terminal = document.getElementById('terminalOutput');
+        var badge = document.getElementById('scanBadge');
+        var resultsBtn = document.getElementById('resultsBtn');
+        
+        // Connect to the specific room for this scan
+        socket.on('connect', function() {
+            // Normally would join room here or server assigns room on connection
+            console.log("Connected to Socket.IO");
+        });
+        
+        socket.on('scan_log', function(data) {
+            var now = new Date();
+            var timeString = now.toLocaleTimeString();
+            
+            var div = document.createElement('div');
+            div.className = 'mb-1';
+            
+            var colorClass = 'text-info';
+            if (data.level === 'WARNING') colorClass = 'text-warning';
+            if (data.level === 'ERROR') colorClass = 'text-danger';
+            if (data.level === 'SUCCESS' || data.message.includes('completed')) colorClass = 'text-success';
+            
+            div.innerHTML = `<span class="text-muted">[${timeString}]</span> <span class="${colorClass}">[${data.level}]</span> ${data.message}`;
+            terminal.appendChild(div);
+            
+            // Auto scroll to bottom
+            terminal.scrollTop = terminal.scrollHeight;
+        });
+        
+        socket.on('scan_complete', function(data) {
+            if (data.scan_id === scanId) {
+                badge.className = 'badge bg-success fs-6';
+                badge.innerHTML = '<i class="bi bi-check-circle"></i> COMPLETE';
+                resultsBtn.classList.remove('d-none');
+                
+                var div = document.createElement('div');
+                div.className = 'mt-3 text-success fw-bold';
+                div.innerHTML = '> Scan process finished. Redirecting to results in 5 seconds...';
+                terminal.appendChild(div);
+                terminal.scrollTop = terminal.scrollHeight;
+                
+                setTimeout(function() {
+                    window.location.href = "{{ url_for('scanner.scan_results', scan_id=scan.id) }}";
+                }, 5000);
+            }
+        });
+    });
+</script>
+{% endblock %}
